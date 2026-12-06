@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f6fde">
+<title>Slovíčka AJ</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root {
+    --bg: #f3f6fb; --card: #fff; --text: #1d2433; --muted: #6b7486;
+    --primary: #2f6fde; --primary-d: #2459b8; --ok: #1f9d55; --bad: #d64545; --warn: #e0a106;
+    --line: #e2e7f0; --radius: 16px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); font-size: 17px; }
+  header { background: var(--primary); color: #fff; padding: 14px 18px calc(14px) 18px; padding-top: max(14px, env(safe-area-inset-top)); display: flex; align-items: center; gap: 10px; }
+  header h1 { font-size: 20px; margin: 0; flex: 1; }
+  header button { background: rgba(255,255,255,.18); color: #fff; border: 0; border-radius: 10px; padding: 8px 12px; font-size: 15px; }
+  main { padding: 16px; padding-bottom: 96px; max-width: 640px; margin: 0 auto; }
+  nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--line); display: flex; padding-bottom: env(safe-area-inset-bottom); }
+  nav button { flex: 1; border: 0; background: none; padding: 10px 4px 12px; font-size: 13px; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  nav button .i { font-size: 22px; }
+  nav button.active { color: var(--primary); font-weight: 600; }
+  .card { background: var(--card); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(20,30,60,.08); }
+  h2 { font-size: 18px; margin: 0 0 12px; }
+  h3 { font-size: 16px; margin: 16px 0 8px; }
+  .muted { color: var(--muted); font-size: 14px; }
+  .btn { display: block; width: 100%; border: 0; border-radius: 14px; padding: 15px; font-size: 18px; font-weight: 600; background: var(--primary); color: #fff; margin-top: 10px; }
+  .btn:active { background: var(--primary-d); }
+  .btn.sec { background: #e8eefb; color: var(--primary); }
+  .btn.ok { background: var(--ok); }
+  .btn.bad { background: var(--bad); }
+  .btn.small { display: inline-block; width: auto; padding: 9px 14px; font-size: 15px; margin-top: 0; }
+  .btn:disabled { opacity: .45; }
+  .row { display: flex; gap: 10px; align-items: center; }
+  .row > * { flex: 1; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; }
+  .stat b { display: block; font-size: 26px; }
+  .stat span { font-size: 13px; color: var(--muted); }
+  label.opt { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border: 2px solid var(--line); border-radius: 12px; margin-bottom: 8px; }
+  label.opt.sel { border-color: var(--primary); background: #eef3fd; }
+  label.opt input { width: 20px; height: 20px; }
+  label.opt small { display: block; color: var(--muted); font-size: 13px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { border: 2px solid var(--line); background: #fff; border-radius: 999px; padding: 7px 13px; font-size: 15px; }
+  .chip.sel { border-color: var(--primary); background: var(--primary); color: #fff; }
+  input[type=text], select, textarea { width: 100%; font-size: 18px; padding: 12px; border: 2px solid var(--line); border-radius: 12px; background: #fff; color: var(--text); font-family: inherit; }
+  input[type=text]:focus, textarea:focus { outline: none; border-color: var(--primary); }
+  .progress { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; }
+  .progress > div { height: 100%; background: var(--primary); transition: width .3s; }
+  .q-kind { font-size: 14px; color: var(--muted); text-align: center; margin: 14px 0 4px; }
+  .q-word { font-size: 32px; font-weight: 700; text-align: center; margin: 6px 0 18px; word-break: break-word; }
+  .speak-btn { border: 0; background: #e8eefb; color: var(--primary); border-radius: 50%; width: 46px; height: 46px; font-size: 22px; vertical-align: middle; margin-left: 6px; }
+  .choices button { display: block; width: 100%; text-align: left; border: 2px solid var(--line); background: #fff; border-radius: 12px; padding: 14px; font-size: 18px; margin-bottom: 10px; color: var(--text); }
+  .choices button.right { border-color: var(--ok); background: #e7f6ee; }
+  .choices button.wrong { border-color: var(--bad); background: #fbeaea; }
+  .feedback { border-radius: 12px; padding: 14px; margin-top: 14px; font-size: 17px; }
+  .feedback.ok { background: #e7f6ee; color: #145c34; }
+  .feedback.bad { background: #fbeaea; color: #8a1f1f; }
+  .feedback.warn { background: #fff5dc; color: #7a5800; }
+  .feedback b.ans { font-size: 22px; }
+  .mic { display: block; margin: 10px auto; width: 120px; height: 120px; border-radius: 50%; border: 0; background: var(--primary); color: #fff; font-size: 48px; box-shadow: 0 4px 14px rgba(47,111,222,.4); }
+  .mic.listening { background: var(--bad); animation: pulse 1s infinite; }
+  @keyframes pulse { 0%{transform:scale(1)} 50%{transform:scale(1.07)} 100%{transform:scale(1)} }
+  .grade { font-size: 64px; font-weight: 800; text-align: center; margin: 4px 0; }
+  .center { text-align: center; }
+  .wl-item { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .wl-item:last-child { border-bottom: 0; }
+  .wl-text { flex: 1; min-width: 0; }
+  .wl-text b { display: block; }
+  .wl-text span { color: var(--muted); font-size: 15px; }
+  .lvl { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: var(--muted); align-items: flex-end; }
+  .dots { display: flex; gap: 2px; align-items: center; }
+  .dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); display: inline-block; }
+  .dots i.on { background: var(--ok); }
+  .dots i.red { background: var(--bad); }
+  .icon-btn { border: 0; background: none; font-size: 20px; padding: 6px; color: var(--muted); }
+  .bar-row { margin: 8px 0; }
+  .bar-row .lbl { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 4px; }
+  .hist { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+  .hist:last-child { border-bottom: 0; }
+  .badge { display: inline-block; min-width: 30px; text-align: center; border-radius: 8px; padding: 2px 8px; color: #fff; font-weight: 700; }
+  .g1 { background: #1f9d55; } .g2 { background: #63b246; } .g3 { background: #e0a106; } .g4 { background: #e2702a; } .g5 { background: #d64545; }
+  .hidden { display: none !important; }
+  .toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: #1d2433; color: #fff; padding: 10px 18px; border-radius: 12px; font-size: 15px; z-index: 50; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Slovíčka AJ</h1>
+  <button id="quitBtn" class="hidden" onclick="quitTest()">Ukončit</button>
+</header>
+<main id="app"></main>
+<nav id="nav">
+  <button data-tab="home" class="active" onclick="go('home')"><span class="i">📝</span>Test</button>
+  <button data-tab="words" onclick="go('words')"><span class="i">📚</span>Slovíčka</button>
+  <button data-tab="stats" onclick="go('stats')"><span class="i">📊</span>Přehled</button>
+</nav>
+
+<script src="words.js"></script>
+<script>
+'use strict';
+/* ================== DATA & UKLÁDÁNÍ ================== */
+const STORE_KEY = 'slovicka_aj_v1';
+const DAY = 86400000;
+// Leitnerovy přihrádky: po správné odpovědi se slovo posune o přihrádku výš
+// a příště přijde až za uvedený počet dní. Po chybě spadne na 0 = hned znovu.
+const INTERVALS = [0, 1, 2, 4, 7, 14, 30, 60];
+const MAX_BOX = INTERVALS.length - 1;
+const KNOWN_BOX = 4; // od této přihrádky se slovo počítá jako "umí"
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const HAS_SR = !!SR;
+const HAS_TTS = 'speechSynthesis' in window;
+
+const MODES = {
+  write:  { label: 'Psaní', desc: 'Česky → napiš anglicky', track: 'w', icon: '✍️' },
+  speak:  { label: 'Výslovnost', desc: 'Česky → řekni anglicky do mikrofonu', track: 's', icon: '🎤' },
+  listen: { label: 'Diktát', desc: 'Poslechni si anglicky → napiš', track: 'w', icon: '🎧' },
+  choice: { label: 'Výběr', desc: 'Anglicky → vyber český význam', track: 'w', icon: '🔤' },
+  mix:    { label: 'Mix', desc: 'Všechno dohromady (psaní i výslovnost)', track: null, icon: '🎲' },
+};
+
+let S = load();
+
+function newTrack() { return { box: 0, due: 0, ok: 0, bad: 0 }; }
+function load() {
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(STORE_KEY)); } catch (e) {}
+  if (!s) s = { words: [], history: [], settings: { mode: 'write', count: 10, units: [] }, builtin: [] };
+  s.builtin = s.builtin || [];
+  // doplnění výchozích slovíček (jen těch, která ještě nebyla nikdy přidána)
+  (window.BUILTIN_WORDS || []).forEach(b => {
+    const key = (b.unit + '|' + b.en).toLowerCase();
+    if (s.builtin.includes(key)) return;
+    s.builtin.push(key);
+    if (!s.words.some(w => w.en.toLowerCase() === b.en.toLowerCase() && w.unit === b.unit))
+      s.words.push(makeWord(b.unit, b.en, b.cz));
+  });
+  return s;
+}
+function save() { localStorage.setItem(STORE_KEY, JSON.stringify(S)); }
+function makeWord(unit, en, cz) {
+  return { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), unit: unit.trim() || 'Ostatní',
+           en: en.trim(), cz: cz.trim(), added: Date.now(), w: newTrack(), s: newTrack() };
+}
+function units() {
+  const u = [...new Set(S.words.map(w => w.unit))];
+  return u.sort((a, b) => a.localeCompare(b, 'cs', { numeric: true }));
+}
+function startOfDay(t = Date.now()) { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); }
+function isDue(tr) { return tr.due <= Date.now(); }
+function save_and(fn) { save(); fn && fn(); }
+
+/* ================== POMOCNÉ ================== */
+const $ = s => document.querySelector(s);
+function esc(t) { return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function norm(t) {
+  return String(t).toLowerCase().replace(/[’`]/g, "'").replace(/[.,!?;:"()]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function stripDia(t) { return t.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+function lev(a, b) {
+  const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
+  let prev = Array.from({ length: n + 1 }, (_, i) => i);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[n];
+}
+// varianty odpovědi: "bored" / "nudící se, znuděný" / "sekretář(ka)"
+function variants(t) {
+  const out = new Set();
+  String(t).split(/[,/;]/).forEach(p => {
+    p = p.trim(); if (!p) return;
+    out.add(norm(p.replace(/\(([^)]*)\)/g, '')));        // bez závorky: sekretář
+    out.add(norm(p.replace(/\(([^)]*)\)/g, '$1')));      // se závorkou: sekretářka
+  });
+  out.add(norm(String(t).replace(/\(([^)]*)\)/g, '')));
+  return [...out].filter(Boolean);
+}
+function toast(msg) {
+  const d = document.createElement('div'); d.className = 'toast'; d.textContent = msg;
+  document.body.appendChild(d); setTimeout(() => d.remove(), 2200);
+}
+function grade(pct) { return pct >= 90 ? 1 : pct >= 75 ? 2 : pct >= 50 ? 3 : pct >= 30 ? 4 : 5; }
+function fmtDate(t) { const d = new Date(t); return d.toLocaleDateString('cs-CZ') + ' ' + d.toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' }); }
+function dueText(tr) {
+  if (!tr.ok && !tr.bad) return 'nové';
+  if (isDue(tr)) return 'teď';
+  const d = Math.round((startOfDay(tr.due) - startOfDay()) / DAY);
+  return d <= 0 ? 'dnes' : d === 1 ? 'zítra' : `za ${d} dní`;
+}
+
+/* ================== VÝSLOVNOST (TTS) ================== */
+let enVoice = null;
+function pickVoice() {
+  if (!HAS_TTS) return;
+  const v = speechSynthesis.getVoices();
+  enVoice = v.find(x => /en[-_]GB/i.test(x.lang)) || v.find(x => /^en/i.test(x.lang)) || null;
+}
+if (HAS_TTS) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function say(text, rate = 0.85) {
+  if (!HAS_TTS) { toast('Tento telefon neumí přehrát výslovnost'); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = enVoice ? enVoice.lang : 'en-GB'; if (enVoice) u.voice = enVoice; u.rate = rate;
+  speechSynthesis.speak(u);
+}
+
+/* ================== NAVIGACE ================== */
+let tab = 'home';
+function go(t) {
+  if (T && !T.done && t !== 'test') { if (!confirmQuit()) return; }
+  tab = t;
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+  $('#nav').classList.toggle('hidden', t === 'test');
+  $('#quitBtn').classList.toggle('hidden', t !== 'test');
+  window.scrollTo(0, 0);
+  ({ home: renderHome, words: renderWords, stats: renderStats, test: renderQuestion, result: renderResult })[t]();
+}
+function confirmQuit() { return true; }
+
+/* ================== DOMŮ / NASTAVENÍ TESTU ================== */
+function pool(selUnits) {
+  return S.words.filter(w => !selUnits.length || selUnits.includes(w.unit));
+}
+function countDue(list, track) {
+  return list.filter(w => track ? isDue(w[track]) : (isDue(w.w) || isDue(w.s))).length;
+}
+function renderHome() {
+  const st = S.settings;
+  st.units = st.units.filter(u => units().includes(u));
+  const list = pool(st.units);
+  const known = S.words.filter(w => w.w.box >= KNOWN_BOX).length;
+  const knownS = S.words.filter(w => w.s.box >= KNOWN_BOX).length;
+  const track = MODES[st.mode].track;
+  const due = countDue(list, track);
+  $('#app').innerHTML = `
+    <div class="card">
+      <h2>Ahoj! 👋</h2>
+      <div class="stats">
+        <div class="stat"><b>${S.words.length}</b><span>slovíček</span></div>
+        <div class="stat"><b>${known}</b><span>umí napsat</span></div>
+        <div class="stat"><b>${knownS}</b><span>umí vyslovit</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Jaký test?</h2>
+      ${Object.entries(MODES).map(([k, m]) => {
+        const dis = (k === 'speak' && !HAS_SR) || (k === 'listen' && !HAS_TTS) || (k === 'choice' && S.words.length < 4);
+        return `<label class="opt ${st.mode === k ? 'sel' : ''}" ${dis ? 'style="opacity:.45"' : ''}>
+          <input type="radio" name="mode" value="${k}" ${st.mode === k ? 'checked' : ''} ${dis ? 'disabled' : ''} onchange="setMode('${k}')">
+          <div>${m.icon} <b>${m.label}</b><small>${m.desc}${k === 'speak' && !HAS_SR ? ' – v tomto prohlížeči nejde, použij Chrome' : ''}</small></div></label>`;
+      }).join('')}
+      <h3>Lekce</h3>
+      <div class="chips">
+        <button class="chip ${!st.units.length ? 'sel' : ''}" onclick="setUnit(null)">Všechny</button>
+        ${units().map(u => `<button class="chip ${st.units.includes(u) ? 'sel' : ''}" onclick="setUnit('${esc(u)}')">${esc(u)}</button>`).join('')}
+      </div>
+      <h3>Počet slovíček</h3>
+      <div class="chips">
+        ${[5, 10, 15, 20, 30].map(n => `<button class="chip ${st.count === n ? 'sel' : ''}" onclick="setCount(${n})">${n}</button>`).join('')}
+      </div>
+      <p class="muted">K opakování teď: <b>${due}</b> z ${list.length}. Nejdřív přijdou slovíčka, ve kterých byly chyby, a ta, která je čas zopakovat.</p>
+      <button class="btn" onclick="startTest()" ${list.length ? '' : 'disabled'}>▶ Spustit test</button>
+    </div>`;
+}
+function setMode(m) { S.settings.mode = m; save(); renderHome(); }
+function setCount(n) { S.settings.count = n; save(); renderHome(); }
+function setUnit(u) {
+  const st = S.settings;
+  if (u === null) st.units = [];
+  else st.units = st.units.includes(u) ? st.units.filter(x => x !== u) : [...st.units, u];
+  save(); renderHome();
+}
+
+/* ================== TEST ================== */
+let T = null; // aktuální test
+
+function priority(w, track) {
+  // menší číslo = dřív na řadě
+  const tr = w[track];
+  if (isDue(tr)) return tr.box * 10 + (tr.bad > tr.ok ? -5 : 0) - Math.min(tr.bad, 4);
+  return 1000 + (tr.due - Date.now()) / DAY; // ještě není potřeba, ale může doplnit test
+}
+function availableKinds() {
+  const k = ['write'];
+  if (HAS_SR) k.push('speak');
+  if (HAS_TTS) k.push('listen');
+  if (S.words.length >= 4) k.push('choice');
+  return k;
+}
+function startTest() {
+  const st = S.settings, list = pool(st.units);
+  if (!list.length) return;
+  let items;
+  if (st.mode === 'mix') {
+    const kinds = availableKinds();
+    items = list.map(w => {
+      // vyber pro slovo slabší dovednost (psaní / výslovnost)
+      const pw = priority(w, 'w'), ps = HAS_SR ? priority(w, 's') : Infinity;
+      let kind;
+      if (ps < pw) kind = 'speak';
+      else kind = shuffle(kinds.filter(k => k !== 'speak'))[0];
+      return { w, kind, pr: Math.min(pw, ps) + Math.random() };
+    });
+  } else {
+    const tr = MODES[st.mode].track;
+    items = list.map(w => ({ w, kind: st.mode, pr: priority(w, tr) + Math.random() }));
+  }
+  items.sort((a, b) => a.pr - b.pr);
+  items = shuffle(items.slice(0, st.count));
+  T = {
+    mode: st.mode, start: Date.now(), idx: 0,
+    queue: items.map(i => ({ id: i.w.id, kind: i.kind })),
+    first: {},      // id -> true/false (výsledek na první pokus)
+    answered: false, tries: 0, done: false,
+  };
+  go('test');
+}
+function curItem() { return T.queue[T.idx]; }
+function curWord() { return S.words.find(w => w.id === curItem().id); }
+
+function renderQuestion() {
+  if (!T) return go('home');
+  const it = curItem(), w = curWord();
+  if (!w) { nextQ(); return; }
+  T.answered = false; T.tries = 0;
+  const total = Object.keys(T.first).length + T.queue.slice(T.idx).filter((q, i, a) => !(q.id in T.first) && a.findIndex(x => x.id === q.id) === i).length;
+  const doneCnt = Object.keys(T.first).length;
+  const repeat = it.id in T.first;
+  const m = MODES[it.kind];
+  let body = '';
+  if (it.kind === 'write') {
+    body = `<div class="q-word">${esc(w.cz)}</div>
+      <input type="text" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="napiš anglicky…" enterkeyhint="done">
+      <button class="btn" id="checkBtn" onclick="checkWrite()">Zkontrolovat</button>
+      <button class="btn sec" onclick="dontKnow()">Nevím</button>`;
+  } else if (it.kind === 'listen') {
+    body = `<div class="center" style="margin:10px 0 18px">
+        <button class="mic" style="width:96px;height:96px;font-size:40px" onclick="say(curWord().en)">🔊</button>
+        <button class="btn small sec" onclick="say(curWord().en, 0.55)">🐢 pomalu</button></div>
+      <input type="text" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="napiš, co slyšíš…" enterkeyhint="done">
+      <button class="btn" id="checkBtn" onclick="checkWrite()">Zkontrolovat</button>
+      <button class="btn sec" onclick="dontKnow()">Nevím</button>`;
+  } else if (it.kind === 'choice') {
+    const others = shuffle(S.words.filter(x => x.id !== w.id && norm(x.cz) !== norm(w.cz)));
+    const same = others.filter(x => x.unit === w.unit);
+    const opts = shuffle([w, ...[...same, ...others].filter((x, i, a) => a.indexOf(x) === i).slice(0, 3)]);
+    body = `<div class="q-word">${esc(w.en)} <button class="speak-btn" onclick="say(curWord().en)">🔊</button></div>
+      <div class="choices">${opts.map(o => `<button data-id="${o.id}" onclick="checkChoice(this)">${esc(o.cz)}</button>`).join('')}</div>`;
+  } else if (it.kind === 'speak') {
+    body = `<div class="q-word">${esc(w.cz)}</div>
+      <button class="mic" id="micBtn" onclick="listen()">🎤</button>
+      <p class="center muted" id="micHint">Ťukni na mikrofon a řekni slovo anglicky</p>
+      <button class="btn sec" onclick="dontKnow()">Nevím</button>`;
+  }
+  $('#app').innerHTML = `
+    <div class="progress"><div style="width:${total ? doneCnt / total * 100 : 0}%"></div></div>
+    <div class="muted center" style="margin-top:6px">${doneCnt} / ${total}${repeat ? ' · 🔁 opakování chyby' : ''}</div>
+    <div class="card" style="margin-top:12px">
+      <div class="q-kind">${m.icon} ${m.desc}</div>
+      ${body}
+      <div id="fb"></div>
+    </div>`;
+  const inp = $('#ans');
+  if (inp) {
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); T.answered ? nextQ() : checkWrite(); } });
+    setTimeout(() => inp.focus(), 50);
+  }
+  if (it.kind === 'listen') setTimeout(() => say(w.en), 300);
+}
+
+function checkWrite() {
+  if (T.answered) return;
+  const w = curWord(), inp = $('#ans'), val = norm(inp.value);
+  if (!val) { inp.focus(); return; }
+  const target = variants(w.en);
+  const ok = target.includes(val);
+  const near = !ok && target.some(t => t.length >= 4 && lev(t, val) === 1);
+  finish(ok, ok ? '' : near
+    ? `Skoro! Pozor na pravopis. Správně je:<br><b class="ans">${esc(w.en)}</b>`
+    : `Správně je: <b class="ans">${esc(w.en)}</b>`, near ? 'warn' : 'bad');
+  inp.disabled = true;
+}
+function checkChoice(btn) {
+  if (T.answered) return;
+  const w = curWord(), ok = btn.dataset.id === w.id;
+  document.querySelectorAll('.choices button').forEach(b => {
+    if (b.dataset.id === w.id) b.classList.add('right');
+    else if (b === btn) b.classList.add('wrong');
+    b.disabled = true;
+  });
+  finish(ok, ok ? '' : `Správně je: <b class="ans">${esc(w.cz)}</b>`);
+}
+function dontKnow() {
+  if (T.answered) return;
+  if (rec) try { rec.abort(); } catch (e) {}
+  const w = curWord(), it = curItem();
+  finish(false, it.kind === 'choice' ? `<b class="ans">${esc(w.cz)}</b>` : `Správně je: <b class="ans">${esc(w.en)}</b>`);
+  const inp = $('#ans'); if (inp) inp.disabled = true;
+}
+
+/* --- rozpoznání řeči --- */
+let rec = null;
+function listen() {
+  if (T.answered) return;
+  if (!HAS_SR) { toast('Rozpoznávání řeči tu nefunguje – použij Chrome'); return; }
+  const w = curWord(), btn = $('#micBtn'), hint = $('#micHint');
+  if (rec) { try { rec.abort(); } catch (e) {} rec = null; btn.classList.remove('listening'); return; }
+  rec = new SR();
+  rec.lang = 'en-GB'; rec.interimResults = false; rec.maxAlternatives = 5; rec.continuous = false;
+  let got = false;
+  btn.classList.add('listening'); hint.textContent = 'Poslouchám… mluv teď';
+  rec.onresult = e => {
+    got = true;
+    const alts = [];
+    for (const r of e.results) for (let i = 0; i < r.length; i++) alts.push(norm(r[i].transcript));
+    judgeSpeech(w, alts);
+  };
+  rec.onerror = e => {
+    btn.classList.remove('listening');
+    hint.textContent = e.error === 'not-allowed' ? 'Povol v prohlížeči přístup k mikrofonu.'
+      : e.error === 'network' ? 'Rozpoznávání řeči potřebuje internet.'
+      : e.error === 'no-speech' ? 'Nic jsem neslyšel. Zkus to znovu.' : 'Chyba: ' + e.error;
+  };
+  rec.onend = () => { btn && btn.classList.remove('listening'); rec = null; if (!got && hint.textContent.startsWith('Poslouchám')) hint.textContent = 'Nic jsem neslyšel. Zkus to znovu.'; };
+  try { rec.start(); } catch (e) { rec = null; btn.classList.remove('listening'); }
+}
+function judgeSpeech(w, alts) {
+  const targets = variants(w.en).map(t => t.replace(/'/g, ''));
+  const clean = alts.map(a => a.replace(/'/g, ''));
+  const ok = clean.some(a => targets.some(t =>
+    a === t || (' ' + a + ' ').includes(' ' + t + ' ') || (t.length >= 5 && lev(a, t) <= 1) ||
+    (t.length >= 5 && a.split(' ').some(x => lev(x, t) <= 1))));
+  T.tries++;
+  const heard = alts[0] || '';
+  if (ok) {
+    finish(true, '', null, `Slyšel jsem: „${esc(heard)}“`);
+  } else if (T.tries < 3) {
+    $('#micHint').innerHTML = `Slyšel jsem: „<b>${esc(heard)}</b>“ – to není ono. Zkus to znovu (${T.tries}/3).`;
+  } else {
+    finish(false, `Správně je: <b class="ans">${esc(w.en)}</b>`, 'bad', `Naposledy jsem slyšel: „${esc(heard)}“`);
+    $('#micBtn').disabled = true;
+  }
+}
+
+/* --- vyhodnocení jedné odpovědi --- */
+function finish(ok, msg, cls, extra) {
+  T.answered = true;
+  const it = curItem(), w = curWord();
+  const firstTime = !(it.id in T.first);
+  if (firstTime) {
+    T.first[it.id] = ok;
+    T.firstKind = T.firstKind || {}; T.firstKind[it.id] = it.kind;
+    updateWord(w, MODES[it.kind].track, ok);
+  }
+  if (!ok) {
+    // chybné slovo se v tomto testu znovu objeví (za 3 otázky), dokud nebude správně
+    const pos = Math.min(T.queue.length, T.idx + 4);
+    T.queue.splice(pos, 0, { id: it.id, kind: it.kind });
+  }
+  const praise = ['Správně! 🎉', 'Výborně! ⭐', 'Super! 👍', 'Přesně tak! ✅', 'Paráda! 🚀'];
+  const showSpeak = it.kind !== 'choice';
+  $('#fb').innerHTML = `
+    <div class="feedback ${ok ? 'ok' : (cls || 'bad')}">
+      ${ok ? `<b>${praise[Math.floor(Math.random() * praise.length)]}</b>` : '❌ ' + msg}
+      ${extra ? `<div class="muted" style="margin-top:6px">${extra}</div>` : ''}
+      <div style="margin-top:8px">${esc(w.en)} = ${esc(w.cz)}
+        ${showSpeak || true ? `<button class="speak-btn" style="width:38px;height:38px;font-size:18px" onclick="say(curWord().en)">🔊</button>` : ''}</div>
+    </div>
+    ${!ok && firstTime && it.kind !== 'choice' ? `<button class="btn sec" onclick="override()">Bylo to správně – uznat</button>` : ''}
+    <button class="btn" id="nextBtn" onclick="nextQ()">Další ➜</button>`;
+  if (!ok && it.kind !== 'choice') say(w.en);
+  setTimeout(() => { const nb = $('#nextBtn'); nb && nb.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 50);
+  const ch = $('#checkBtn'); if (ch) ch.classList.add('hidden');
+  save();
+}
+// rodič/dítě může uznat odpověď (např. rozpoznávání řeči nerozumělo)
+function override() {
+  const it = curItem(), w = curWord(), track = MODES[it.kind].track;
+  const tr = w[track];
+  // vrátit chybu a započítat jako správně
+  if (T.undo && T.undo.id === w.id) Object.assign(tr, T.undo.prev);
+  T.first[it.id] = true;
+  applyCorrect(tr);
+  // odstranit opakování, které se vložilo do fronty
+  for (let i = T.queue.length - 1; i > T.idx; i--) if (T.queue[i].id === it.id) { T.queue.splice(i, 1); break; }
+  save(); nextQ();
+}
+function applyCorrect(tr) {
+  tr.ok++;
+  if (isDue(tr) || tr.box === 0) {
+    tr.box = Math.min(MAX_BOX, tr.box + 1);
+    tr.due = startOfDay() + INTERVALS[tr.box] * DAY;
+  }
+}
+function updateWord(w, track, ok) {
+  const tr = w[track];
+  T.undo = { id: w.id, prev: { ...tr } };
+  if (ok) applyCorrect(tr);
+  else { tr.bad++; tr.box = 0; tr.due = Date.now(); }
+  tr.last = Date.now();
+}
+function nextQ() {
+  if (rec) try { rec.abort(); } catch (e) {}
+  T.idx++;
+  if (T.idx >= T.queue.length) return endTest();
+  renderQuestion();
+}
+function quitTest() {
+  if (!T) return go('home');
+  if (Object.keys(T.first).length) endTest(); else { T = null; go('home'); }
+}
+function endTest() {
+  if (rec) try { rec.abort(); } catch (e) {}
+  const ids = Object.keys(T.first);
+  const okCnt = ids.filter(id => T.first[id]).length;
+  const pct = ids.length ? Math.round(okCnt / ids.length * 100) : 0;
+  T.done = true;
+  T.result = { date: Date.now(), mode: T.mode, total: ids.length, ok: okCnt, pct, grade: grade(pct),
+    wrong: ids.filter(id => !T.first[id]).map(id => { const w = S.words.find(x => x.id === id); return w ? { en: w.en, cz: w.cz, kind: T.firstKind[id] } : null; }).filter(Boolean),
+    secs: Math.round((Date.now() - T.start) / 1000) };
+  S.history.unshift(T.result); S.history = S.history.slice(0, 200);
+  save(); go('result');
+}
+
+/* ================== VÝSLEDEK ================== */
+function renderResult() {
+  const r = T && T.result; if (!r) return go('home');
+  const msg = { 1: 'Výborně! Skvělá práce! 🏆', 2: 'Chvalitebně! Jen kousek k jedničce. 💪', 3: 'Dobře. Chybná slovíčka budou chodit častěji. 🙂', 4: 'Ještě to chce procvičit. Nevzdávej to! 📖', 5: 'Tahle slovíčka si musíme zopakovat. Zkus to znovu! 🔁' }[r.grade];
+  $('#app').innerHTML = `
+    <div class="card center">
+      <div class="muted">Hodnocení</div>
+      <div class="grade"><span class="badge g${r.grade}" style="font-size:56px;padding:4px 26px;border-radius:18px">${r.grade}</span></div>
+      <h2 style="margin-top:10px">${msg}</h2>
+      <div class="stats" style="margin-top:12px">
+        <div class="stat"><b style="color:var(--ok)">${r.ok}</b><span>správně</span></div>
+        <div class="stat"><b style="color:var(--bad)">${r.total - r.ok}</b><span>chyby</span></div>
+        <div class="stat"><b>${r.pct} %</b><span>úspěšnost</span></div>
+      </div>
+      <p class="muted">Čas: ${Math.floor(r.secs / 60)} min ${r.secs % 60} s</p>
+    </div>
+    ${r.wrong.length ? `<div class="card"><h2>Slovíčka s chybou</h2>
+      ${r.wrong.map(x => `<div class="wl-item"><div class="wl-text"><b>${esc(x.en)}</b><span>${esc(x.cz)} · ${MODES[x.kind].icon} ${MODES[x.kind].label}</span></div>
+        <button class="speak-btn" onclick="say('${esc(x.en).replace(/&#39;/g, "\\'")}')">🔊</button></div>`).join('')}
+      <p class="muted">Tato slovíčka přijdou v příštím testu znovu, dokud je nebudeš umět.</p></div>` : ''}
+    <button class="btn" onclick="T=null; startTest()">🔁 Další test</button>
+    <button class="btn sec" onclick="T=null; go('home')">Hotovo</button>`;
+  $('#nav').classList.remove('hidden'); $('#quitBtn').classList.add('hidden');
+}
+
+/* ================== SLOVÍČKA ================== */
+let editId = null, delId = null, wordFilter = '';
+function dots(tr) {
+  let h = '';
+  for (let i = 1; i <= MAX_BOX; i++) h += `<i class="${i <= tr.box ? 'on' : ''}"></i>`;
+  if (tr.box === 0 && tr.bad) h = `<i class="red"></i>` + h.slice(h.indexOf('<i', 1));
+  return `<span class="dots">${h}</span>`;
+}
+function renderWords() {
+  const ed = editId && S.words.find(w => w.id === editId);
+  const us = units();
+  const lastUnit = ed ? ed.unit : (S.lastUnit || us[us.length - 1] || 'Unit 1');
+  const f = norm(wordFilter);
+  const list = S.words.filter(w => !f || norm(w.en).includes(f) || norm(w.cz).includes(f) || stripDia(norm(w.cz)).includes(stripDia(f)));
+  $('#app').innerHTML = `
+    <div class="card">
+      <h2>${ed ? '✏️ Upravit slovíčko' : '➕ Přidat slovíčko'}</h2>
+      <input type="text" id="fUnit" list="unitList" placeholder="Lekce (např. Unit 3)" value="${esc(lastUnit)}" style="margin-bottom:8px">
+      <datalist id="unitList">${us.map(u => `<option value="${esc(u)}">`).join('')}</datalist>
+      <input type="text" id="fEn" placeholder="anglicky" autocapitalize="off" autocorrect="off" value="${ed ? esc(ed.en) : ''}" style="margin-bottom:8px">
+      <input type="text" id="fCz" placeholder="česky (víc významů odděl čárkou)" value="${ed ? esc(ed.cz) : ''}">
+      <div class="row">
+        <button class="btn" onclick="saveWord()">${ed ? 'Uložit' : 'Přidat'}</button>
+        ${ed ? `<button class="btn sec" onclick="editId=null; renderWords()">Zrušit</button>` : ''}
+      </div>
+      <details style="margin-top:14px"><summary class="muted">Přidat víc slovíček najednou</summary>
+        <p class="muted">Každé slovíčko na nový řádek ve tvaru <b>anglicky - česky</b> (nebo oddělené tabulátorem / středníkem). Uloží se do lekce zadané výše.</p>
+        <textarea id="bulk" rows="6" placeholder="beach - pláž&#10;sunglasses - sluneční brýle"></textarea>
+        <button class="btn" onclick="bulkAdd()">Přidat vše</button>
+      </details>
+    </div>
+    <div class="card">
+      <h2>Seznam (${S.words.length})</h2>
+      <input type="text" placeholder="🔍 hledat…" value="${esc(wordFilter)}" oninput="wordFilter=this.value; renderWordList()" style="margin-bottom:6px">
+      <p class="muted">Tečky ukazují, jak dobře slovíčko umí: ✍️ psaní, 🎤 výslovnost. Červená = poslední odpověď byla chybná.</p>
+      <div id="wordList"></div>
+    </div>`;
+  renderWordList();
+  $('#fCz').addEventListener('keydown', e => { if (e.key === 'Enter') saveWord(); });
+  $('#fEn').addEventListener('keydown', e => { if (e.key === 'Enter') $('#fCz').focus(); });
+}
+function renderWordList() {
+  const f = norm(wordFilter);
+  const list = S.words.filter(w => !f || norm(w.en).includes(f) || stripDia(norm(w.cz)).includes(stripDia(f)));
+  const html = units().map(u => {
+    const ws = list.filter(w => w.unit === u); if (!ws.length) return '';
+    return `<h3>${esc(u)} <span class="muted">(${ws.length})</span></h3>` + ws.map(w => `
+      <div class="wl-item">
+        <button class="icon-btn" onclick="say('${esc(w.en).replace(/&#39;/g, "\\'")}')">🔊</button>
+        <div class="wl-text"><b>${esc(w.en)}</b><span>${esc(w.cz)}</span></div>
+        <div class="lvl"><span>✍️ ${dots(w.w)}</span>${HAS_SR ? `<span>🎤 ${dots(w.s)}</span>` : ''}</div>
+        <button class="icon-btn" onclick="editId='${w.id}'; renderWords(); scrollTo(0,0)">✏️</button>
+        <button class="icon-btn" style="${delId === w.id ? 'color:#fff;background:var(--bad);border-radius:8px;font-size:13px' : ''}" onclick="delWord('${w.id}')">${delId === w.id ? 'Smazat?' : '🗑️'}</button>
+      </div>`).join('');
+  }).join('');
+  $('#wordList').innerHTML = html || '<p class="muted">Žádná slovíčka.</p>';
+}
+function saveWord() {
+  const unit = $('#fUnit').value.trim() || 'Ostatní', en = $('#fEn').value.trim(), cz = $('#fCz').value.trim();
+  if (!en || !cz) { toast('Vyplň anglicky i česky'); return; }
+  S.lastUnit = unit;
+  if (editId) {
+    const w = S.words.find(x => x.id === editId);
+    if (w) { w.unit = unit; w.en = en; w.cz = cz; }
+    editId = null; toast('Uloženo');
+  } else {
+    if (S.words.some(w => norm(w.en) === norm(en) && w.unit === unit)) { toast('Toto slovíčko už v lekci je'); return; }
+    S.words.push(makeWord(unit, en, cz)); toast('Přidáno: ' + en);
+  }
+  save(); renderWords();
+  setTimeout(() => $('#fEn').focus(), 50);
+}
+function bulkAdd() {
+  const unit = $('#fUnit').value.trim() || 'Ostatní';
+  let n = 0, bad = 0;
+  $('#bulk').value.split(/\r?\n/).forEach(line => {
+    line = line.trim(); if (!line) return;
+    const m = line.split(/\t|;|\s[-–—=]\s|\s*[–—=]\s*/);
+    if (m.length < 2) { bad++; return; }
+    const en = m[0].trim(), cz = m.slice(1).join(', ').trim();
+    if (!en || !cz) { bad++; return; }
+    if (S.words.some(w => norm(w.en) === norm(en) && w.unit === unit)) return;
+    S.words.push(makeWord(unit, en, cz)); n++;
+  });
+  S.lastUnit = unit; save(); renderWords();
+  toast(`Přidáno ${n} slovíček` + (bad ? `, ${bad} řádků nešlo přečíst` : ''));
+}
+function delWord(id) {
+  if (delId !== id) { delId = id; renderWordList(); setTimeout(() => { if (delId === id) { delId = null; tab === 'words' && renderWordList(); } }, 3000); return; }
+  S.words = S.words.filter(w => w.id !== id); delId = null; save(); renderWordList(); toast('Smazáno');
+}
+
+/* ================== PŘEHLED ================== */
+function renderStats() {
+  const us = units();
+  const bar = (n, tot, color) => `<div class="progress"><div style="width:${tot ? n / tot * 100 : 0}%;background:${color}"></div></div>`;
+  const hard = [...S.words].filter(w => w.w.bad + w.s.bad > 0)
+    .sort((a, b) => (b.w.bad + b.s.bad - b.w.ok - b.s.ok) - (a.w.bad + a.s.bad - a.w.ok - a.s.ok)).slice(0, 10);
+  $('#app').innerHTML = `
+    <div class="card"><h2>Jak to jde po lekcích</h2>
+      ${us.map(u => {
+        const ws = S.words.filter(w => w.unit === u);
+        const kw = ws.filter(w => w.w.box >= KNOWN_BOX).length, ks = ws.filter(w => w.s.box >= KNOWN_BOX).length;
+        return `<div class="bar-row"><div class="lbl"><b>${esc(u)}</b><span class="muted">${ws.length} slov</span></div>
+          <div class="lbl muted"><span>✍️ psaní</span><span>${kw}/${ws.length}</span></div>${bar(kw, ws.length, 'var(--ok)')}
+          ${HAS_SR ? `<div class="lbl muted" style="margin-top:4px"><span>🎤 výslovnost</span><span>${ks}/${ws.length}</span></div>${bar(ks, ws.length, 'var(--primary)')}` : ''}</div>`;
+      }).join('') || '<p class="muted">Zatím žádná slovíčka.</p>'}
+    </div>
+    ${hard.length ? `<div class="card"><h2>Nejtěžší slovíčka</h2>
+      ${hard.map(w => `<div class="wl-item"><div class="wl-text"><b>${esc(w.en)}</b><span>${esc(w.cz)}</span></div>
+        <div class="muted" style="text-align:right;font-size:13px">✍️ ${w.w.ok}✓ ${w.w.bad}✗ · další ${dueText(w.w)}<br>🎤 ${w.s.ok}✓ ${w.s.bad}✗ · další ${dueText(w.s)}</div></div>`).join('')}</div>` : ''}
+    <div class="card"><h2>Historie testů</h2>
+      ${S.history.slice(0, 30).map(h => `<div class="hist"><span>${fmtDate(h.date)}<br><span class="muted">${MODES[h.mode].icon} ${MODES[h.mode].label} · ${h.ok}/${h.total} (${h.pct} %)</span></span>
+        <span class="badge g${h.grade}">${h.grade}</span></div>`).join('') || '<p class="muted">Zatím žádný test.</p>'}
+    </div>
+    <div class="card"><h2>Záloha</h2>
+      <p class="muted">Data jsou uložená jen v tomto telefonu. Zálohu si občas stáhni – dá se nahrát i do jiného telefonu.</p>
+      <div class="row">
+        <button class="btn sec" onclick="exportData()">⬇️ Stáhnout zálohu</button>
+        <button class="btn sec" onclick="$('#imp').click()">⬆️ Nahrát zálohu</button>
+      </div>
+      <input type="file" id="imp" accept=".json,application/json" class="hidden" onchange="importData(this)">
+      <button class="btn sec" style="margin-top:10px;color:var(--bad)" id="resetBtn" onclick="resetProgress()">Vynulovat pokrok (slovíčka zůstanou)</button>
+    </div>`;
+}
+function exportData() {
+  const blob = new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'slovicka-zaloha-' + new Date().toISOString().slice(0, 10) + '.json';
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function importData(inp) {
+  const f = inp.files[0]; if (!f) return;
+  f.text().then(t => {
+    const d = JSON.parse(t);
+    if (!d || !Array.isArray(d.words)) throw new Error('špatný soubor');
+    S = d; S.builtin = S.builtin || []; S.history = S.history || []; S.settings = S.settings || { mode: 'write', count: 10, units: [] };
+    save(); toast('Záloha nahrána (' + S.words.length + ' slovíček)'); renderStats();
+  }).catch(e => toast('Nepodařilo se nahrát: ' + e.message));
+}
+let resetArmed = false;
+function resetProgress() {
+  if (!resetArmed) { resetArmed = true; $('#resetBtn').textContent = 'Opravdu? Ťukni znovu pro vynulování'; setTimeout(() => { resetArmed = false; }, 4000); return; }
+  S.words.forEach(w => { w.w = newTrack(); w.s = newTrack(); }); S.history = [];
+  resetArmed = false; save(); renderStats(); toast('Pokrok vynulován');
+}
+
+/* ================== START ================== */
+save();
+go('home');
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
