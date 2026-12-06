@@ -134,7 +134,7 @@ function load() {
   if (!s) s = { words: [], history: [], settings: { mode: 'write', count: 10, units: [] }, builtin: [] };
   s.builtin = s.builtin || [];
   // doplnění výchozích slovíček (jen těch, která ještě nebyla nikdy přidána)
-  (window.BUILTIN_WORDS || []).forEach(b => {
+  (window.BUILTIN_WORDS || (typeof BUILTIN_WORDS !== 'undefined' ? BUILTIN_WORDS : [])).forEach(b => {
     const key = (b.unit + '|' + b.en).toLowerCase();
     if (s.builtin.includes(key)) return;
     s.builtin.push(key);

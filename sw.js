@@ -1,5 +1,5 @@
 // Offline cache. Při změně souborů zvyšte číslo verze, aby se telefon aktualizoval.
-const CACHE = 'slovicka-v1';
+const CACHE = 'slovicka-v2';
 const FILES = ['./', './index.html', './words.js', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -13,7 +13,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   e.respondWith(
-    fetch(e.request).then(r => {
+    fetch(e.request, { cache: 'no-cache' }).then(r => {
       const copy = r.clone();
       caches.open(CACHE).then(c => c.put(e.request, copy));
       return r;
