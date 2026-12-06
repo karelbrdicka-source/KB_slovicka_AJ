@@ -1,7 +1,7 @@
 // Výchozí slovíčka (přepsaná z fotek, učebnice "Project/Oxford ... On 2").
 // Další slovíčka se přidávají přímo v aplikaci (záložka Slovíčka).
 // Pokud sem doplníte nová slovíčka, aplikace je při dalším spuštění přidá (existující nepřepíše).
-const BUILTIN_WORDS = [
+window.BUILTIN_WORDS = [
   // Unit 1 (konec lekce, z fotky)
   { unit: "Unit 1", en: "pulse", cz: "srdeční puls" },
   { unit: "Unit 1", en: "ride a bike", cz: "jet na kole" },
